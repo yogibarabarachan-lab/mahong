@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>all in.</title>
+<meta name="description" content="เลื่อนเมาส์ให้แมวสูบบุหรี่">
+<meta property="og:title" content="all in.">
+<meta property="og:description" content="เลื่อนเมาส์ให้แมวสูบบุหรี่">
+<meta property="og:image" content="https://yogibarabarachan-lab.github.io/mahong/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="all in.">
+<meta name="twitter:image" content="https://yogibarabarachan-lab.github.io/mahong/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚬</text></svg>"><style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;cursor:crosshair;touch-action:none}
+#v{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);image-rendering:pixelated;image-rendering:crisp-edges}
+#hint{position:fixed;bottom:14px;width:100%;text-align:center;color:#fff9;font:bold 14px monospace;pointer-events:none;transition:opacity .6s;text-shadow:2px 2px 0 #000}
+#scan{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:#e8c070;font:bold 18px monospace}
+</style></head><body><canvas id="v"></canvas><div id="scan"></div><div id="load">LOADING...</div><div id="hint">เลื่อนเมาส์ / ลากนิ้ว ซ้าย-ขวา</div>
+<script>
+const FW=200,FH=112,N=299,COLS=8,PER=80,SHEETS=4;
+const HOLD=0.2;   // left 20% of the screen: cat not smoking yet
+const EASE=8;     // higher = lazier follow
+const MAXSTEP=0.6;// max frames per screen refresh (~36 fps) -> full sweep ~8 s
+const c=document.getElementById('v'),x=c.getContext('2d');
+c.width=FW;c.height=FH;x.imageSmoothingEnabled=false;
+function fit(){let s=Math.min(innerWidth*0.9/FW,innerHeight*0.6/FH,3);if(s>=2)s=Math.floor(s);c.style.width=FW*s+'px';c.style.height=FH*s+'px';
+ const sc=document.getElementById('scan');sc.style.width=c.style.width;sc.style.height=c.style.height}
+addEventListener('resize',fit);fit();
+const imgs=[];let loaded=0,cur=-1,target=0,pos=0;
+for(let i=0;i<SHEETS;i++){const im=new Image();im.onload=()=>{if(++loaded===SHEETS){document.getElementById('load').remove();requestAnimationFrame(tick)}};im.src='sheet'+i+'.jpg';imgs.push(im)}
+function show(i){i=Math.max(0,Math.min(N-1,i));if(i===cur)return;cur=i;const s=Math.floor(i/PER),k=i%PER;
+ x.drawImage(imgs[s],(k%COLS)*FW,Math.floor(k/COLS)*FH,FW,FH,0,0,FW,FH)}
+const mv=e=>{const px=e.touches?e.touches[0].clientX:e.clientX;const p=px/innerWidth;
+ target=p<HOLD?0:(p-HOLD)/(1-HOLD)*(N-1);document.getElementById('hint').style.opacity=0};
+addEventListener('mousemove',mv);addEventListener('touchmove',mv,{passive:true});addEventListener('touchstart',mv,{passive:true});
+function tick(){const d=(target-pos)/EASE;pos+=Math.max(-MAXSTEP,Math.min(MAXSTEP,d));if(Math.abs(target-pos)<0.05)pos=target;show(Math.round(pos));requestAnimationFrame(tick)}
+</script></body></html>
